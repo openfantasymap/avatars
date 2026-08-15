@@ -36,14 +36,17 @@ grounding prompt (shared core + the site's manner), and calls the model.
 
 ## Configuration (env)
 
-Only the SDK is fixed; **endpoint and model are set via env**:
+Defaults target **OpenRouter's free model** (`openrouter/free` via
+`https://openrouter.ai/api/v1`), so a key is all you must supply. Everything is
+overridable — point `OPENAI_BASE_URL` at any OpenAI-compatible endpoint.
 
-| var | required | meaning |
-| --- | --- | --- |
-| `OPENAI_API_KEY`  | to answer | key for the OpenAI-compatible endpoint |
-| `OPENAI_BASE_URL` | no | any OpenAI-compatible endpoint; blank = api.openai.com |
-| `CHAT_MODEL`      | to answer | model id to call (no default baked in) |
-| `SITE_BASE_<KEY>` | no | override a gallery's base URL (local tests / DNS rollout) |
+| var | required | default | meaning |
+| --- | --- | --- | --- |
+| `OPENAI_API_KEY`  | to answer | — | key for the endpoint (an OpenRouter key by default) |
+| `OPENAI_BASE_URL` | no | `https://openrouter.ai/api/v1` | any OpenAI-compatible endpoint |
+| `CHAT_MODEL`      | no | `openrouter/free` | model id to call |
+| `OPENAI_HTTP_REFERER` / `OPENAI_X_TITLE` | no | people.ofthepast.org | OpenRouter attribution headers |
+| `SITE_BASE_<KEY>` | no | — | override a gallery's base URL (local tests / DNS rollout) |
 
 ## Run / test locally with Docker
 
@@ -59,10 +62,8 @@ docker run --rm -p 8000:8000 \
 curl localhost:8000/
 curl localhost:8000/chat/egypt/cleopatra/persona
 
-# a real answer: add your endpoint + model
-docker run --rm -p 8000:8000 \
-  -e OPENAI_API_KEY=sk-... -e CHAT_MODEL=... -e OPENAI_BASE_URL=... \
-  avatars
+# a real answer: an OpenRouter key is enough (defaults to openrouter/free)
+docker run --rm -p 8000:8000 -e OPENAI_API_KEY=sk-or-... avatars
 curl -s localhost:8000/chat/egypt/cleopatra \
   -H 'content-type: application/json' \
   -d '{"messages":[{"role":"user","content":"Tell me of Actium."}]}'
@@ -71,6 +72,7 @@ curl -s localhost:8000/chat/egypt/cleopatra \
 ## Deploy (Vercel)
 
 `@vercel/python` serves the ASGI app exported by `api/index.py`; `vercel.json`
-rewrites all paths to it. Set `OPENAI_API_KEY` / `CHAT_MODEL` (and optionally
-`OPENAI_BASE_URL`) in the Vercel project, and map the domain
+rewrites all paths to it. Set `OPENAI_API_KEY` in the Vercel project (an
+OpenRouter key by default; `CHAT_MODEL`/`OPENAI_BASE_URL` only if you want
+something other than `openrouter/free`), and map the domain
 `chat.people.ofthepast.org` to it.

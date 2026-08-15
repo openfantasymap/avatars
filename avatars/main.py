@@ -78,6 +78,8 @@ def health():
         "ok": True,
         "service": "people.ofthepast.org-avatars",
         "model_configured": llm.configured(),
+        "model": llm.model_name(),
+        "endpoint": llm.base_url(),
         "sites": site_keys(),
     }
 
@@ -113,7 +115,8 @@ def chat(site: str, rid: str, req: ChatRequest):
         raise HTTPException(
             503,
             f"The avatar of {rec.get('name', rid)} is not yet awakened — set "
-            "OPENAI_API_KEY and CHAT_MODEL to connect the oracle. The grounding "
-            f"prompt is ready at /chat/{site}/{rid}/persona.",
+            "OPENAI_API_KEY to connect the oracle (endpoint and model default to "
+            "OpenRouter's free model). The grounding prompt is ready at "
+            f"/chat/{site}/{rid}/persona.",
         )
     return {"site": site, "id": rid, "name": rec.get("name"), "reply": reply}
